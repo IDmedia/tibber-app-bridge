@@ -34,11 +34,28 @@ cards:
           format: MMM
         tooltip:
           enabled: false
-      # Last year's bars sit on this year's months, so the tooltip shows the
-      # month only (the series name says which year).
+      # Last year's bars sit on this year's months. The tooltip shows the month
+      # and both years' values for it, this year first.
       tooltip:
-        x:
-          format: MMMM
+        custom: |
+          EVAL:function({ seriesIndex, dataPointIndex, w }) {
+            const g = w.globals;
+            const x = g.seriesX[seriesIndex][dataPointIndex];
+            const lang = document.documentElement.lang || undefined;
+            const rows = g.seriesNames.map((name, s) => {
+              const i = g.seriesX[s].indexOf(x);
+              const v = i < 0 ? null : g.series[s][i];
+              return '<div class="apexcharts-tooltip-series-group apexcharts-active" style="display:flex">'
+                + '<span class="apexcharts-tooltip-marker" style="background-color:' + g.colors[s] + '"></span>'
+                + '<div class="apexcharts-tooltip-text"><span class="apexcharts-tooltip-text-y-label">' + name + ': </span>'
+                + '<span class="apexcharts-tooltip-text-y-value">'
+                + (v === null || v === undefined ? '–' : v.toLocaleString(lang, { maximumFractionDigits: 1 }) + ' kWh')
+                + '</span></div></div>';
+            }).reverse().join('');
+            const month = new Date(x).toLocaleString(lang, { month: 'long' });
+            return '<div class="apexcharts-tooltip-title">'
+              + month.charAt(0).toUpperCase() + month.slice(1) + '</div>' + rows;
+          }
       chart:
         height: 240
         toolbar:
