@@ -39,9 +39,11 @@ from .const import (
     CONF_INCLUDE_GRID_PRICE,
     CONF_LIVE_INTERVAL,
     CONF_REFRESH_TOKEN,
+    CONF_USE_SUBSIDISED_PRICE,
     DEFAULT_BACKFILL_DAYS,
     DEFAULT_INCLUDE_GRID_PRICE,
     DEFAULT_LIVE_INTERVAL,
+    DEFAULT_USE_SUBSIDISED_PRICE,
     DOMAIN,
     MAX_BACKFILL_DAYS,
     MAX_LIVE_INTERVAL,
@@ -216,6 +218,9 @@ class TibberAppOptionsFlow(OptionsFlowWithReload):
                 ): TextSelector(),
                 vol.Required(
                     CONF_INCLUDE_GRID_PRICE, default=DEFAULT_INCLUDE_GRID_PRICE
+                ): BooleanSelector(),
+                vol.Required(
+                    CONF_USE_SUBSIDISED_PRICE, default=DEFAULT_USE_SUBSIDISED_PRICE
                 ): BooleanSelector(),
             }
         )

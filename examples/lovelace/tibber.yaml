@@ -108,6 +108,7 @@ sections:
         heading_style: title
       - !include components/tibber_prices_today_chart.yaml
       - !include components/tibber_prices_tomorrow_chart.yaml
+      - !include components/tibber_prices_3days_chart.yaml
       - !include components/tibber_price_stats_today.yaml
       - !include components/tibber_prices_table.yaml
 

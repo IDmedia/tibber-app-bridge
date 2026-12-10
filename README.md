@@ -93,6 +93,7 @@ are translated (English and Norwegian included).
 | Days of hourly history to import | 60 | One-time backfill into long-term statistics. |
 | Capacity tariff steps | Norway: `2,5,10,15,20,25,50,75,100`, else empty | Upper bounds (kWh/h) for the *Capacity step* sensor. |
 | Include grid price in prices | on | Same as the grid price toggle in the app. |
+| Use subsidised price (Norgespris) | off | Same as the Norgespris toggle in the app: price sensors, levels, charts and the cheapest window use the state-subsidised price instead of the spot price. The spot price stays in the `spot_price_without_grid` attribute. Ignored where Tibber offers no subsidy. |
 
 ## Where the data comes from
 
@@ -154,9 +155,10 @@ step. Compare it with the Pulse's *Estimated consumption this hour*.
 
 Per home, created only for what the home has (see the table above):
 
-* **Home** — Current/Next price, Price level, Today/Tomorrow lowest/highest/average
-  price, *Cheapest 3 hours* (start; end and average in attributes), Consumption
-  and cost today/this month/last month/this year/last year, estimates for this
+* **Home** — Current/Next price (attributes: `yesterday`, `today` and `tomorrow`
+  prices), Price level, Yesterday/Today/Tomorrow lowest/highest/average price,
+  *Cheapest 3 hours* (start; end and average in attributes), Consumption and
+  cost today/this month/last month/this year/last year, estimates for this
   month/year, Average of 3 highest hours, Capacity step, Peak threshold this
   hour, Average price this month/year, Compared with similar homes this
   month/year, Consumption breakdown last month, Grid Rewards status/this

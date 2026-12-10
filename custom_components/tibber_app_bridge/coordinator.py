@@ -29,9 +29,11 @@ from .const import (
     CONF_CAPACITY_STEPS,
     CONF_INCLUDE_GRID_PRICE,
     CONF_LIVE_INTERVAL,
+    CONF_USE_SUBSIDISED_PRICE,
     DEFAULT_BACKFILL_DAYS,
     DEFAULT_INCLUDE_GRID_PRICE,
     DEFAULT_LIVE_INTERVAL,
+    DEFAULT_USE_SUBSIDISED_PRICE,
     DOMAIN,
     STORAGE_VERSION,
 )
@@ -212,6 +214,7 @@ class TibberAppCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             CONF_BACKFILL_DAYS: DEFAULT_BACKFILL_DAYS,
             CONF_CAPACITY_STEPS: CAPACITY_TARIFF_STEPS.get(self.country or "", ""),
             CONF_INCLUDE_GRID_PRICE: DEFAULT_INCLUDE_GRID_PRICE,
+            CONF_USE_SUBSIDISED_PRICE: DEFAULT_USE_SUBSIDISED_PRICE,
         } | dict(self.config_entry.options)
 
     @property
@@ -443,26 +446,36 @@ class TibberAppCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         include_grid = bool(
             self.options[CONF_INCLUDE_GRID_PRICE] and grid.get("gridCompanyProvidesData")
         )
+        # The app's subsidy toggle (Norgespris); only offered where a subsidy exists.
+        subsidy = rating.get("compensatedPriceToggler") or {}
+        subsidised = bool(self.options[CONF_USE_SUBSIDISED_PRICE] and subsidy)
         quarter = parsers.price_entries(
-            rating.get("quarterHourly"), include_grid, timedelta(minutes=15)
+            rating.get("quarterHourly"), include_grid, timedelta(minutes=15), subsidised
         )
         entries = quarter or parsers.price_entries(
-            rating.get("hourly"), include_grid, timedelta(hours=1)
+            rating.get("hourly"), include_grid, timedelta(hours=1), subsidised
         )
         thresholds = rating.get("thresholdPercentages") or {}
         parsers.classify_prices(entries, thresholds.get("low", -10), thresholds.get("high", 10))
 
         p = self.periods()
         day_after = add_days(p.tomorrow, 1)
-        daily = parsers.price_entries(rating.get("daily"), include_grid, timedelta(days=1))
+        # The app's price rating returns the past 7 days too; expose yesterday.
+        yesterday = add_days(p.day, -1)
+        daily = parsers.price_entries(
+            rating.get("daily"), include_grid, timedelta(days=1), subsidised
+        )
         monthly = parsers.price_entries(rating.get("monthly"), False, timedelta(days=28))
         result: dict[str, Any] = {
             "prices": {
                 "entries": entries,
+                "yesterday": [e for e in entries if yesterday <= e["start"] < p.day],
                 "today": [e for e in entries if p.day <= e["start"] < p.tomorrow],
                 "tomorrow": [e for e in entries if p.tomorrow <= e["start"] < day_after],
                 "resolution": "quarter_hourly" if quarter else "hourly",
                 "include_grid": include_grid,
+                "subsidised": subsidised,
+                "subsidy_name": subsidy.get("title"),
                 "grid_company": grid.get("gridCompanyName"),
                 "provider": rating.get("nemoPriceProviderName"),
                 "thresholds": thresholds,

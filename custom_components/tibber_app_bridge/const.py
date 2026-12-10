@@ -39,6 +39,7 @@ CONF_LIVE_INTERVAL: Final = "live_interval"
 CONF_BACKFILL_DAYS: Final = "backfill_days"
 CONF_CAPACITY_STEPS: Final = "capacity_steps"
 CONF_INCLUDE_GRID_PRICE: Final = "include_grid_price"
+CONF_USE_SUBSIDISED_PRICE: Final = "use_subsidised_price"
 
 DEFAULT_LIVE_INTERVAL: Final = 10  # seconds
 MIN_LIVE_INTERVAL: Final = 5
@@ -46,6 +47,7 @@ MAX_LIVE_INTERVAL: Final = 300
 DEFAULT_BACKFILL_DAYS: Final = 60
 MAX_BACKFILL_DAYS: Final = 730
 DEFAULT_INCLUDE_GRID_PRICE: Final = True
+DEFAULT_USE_SUBSIDISED_PRICE: Final = False
 
 # Capacity-based grid tariffs ("kapasitetsledd") exist in Norway. Upper bound
 # of each step in kWh/h; other countries start without steps.

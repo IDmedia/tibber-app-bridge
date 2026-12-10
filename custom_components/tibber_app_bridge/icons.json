@@ -18,6 +18,15 @@
       "today_min_price": {
         "default": "mdi:arrow-down-bold"
       },
+      "yesterday_min_price": {
+        "default": "mdi:arrow-down-bold-outline"
+      },
+      "yesterday_max_price": {
+        "default": "mdi:arrow-up-bold-outline"
+      },
+      "yesterday_avg_price": {
+        "default": "mdi:approximately-equal"
+      },
       "today_max_price": {
         "default": "mdi:arrow-up-bold"
       },

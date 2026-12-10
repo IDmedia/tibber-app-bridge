@@ -43,13 +43,15 @@
           "live_interval": "Live Pulse update interval",
           "backfill_days": "Days of hourly history to import",
           "capacity_steps": "Capacity tariff steps (kWh/h, upper bounds)",
-          "include_grid_price": "Include grid price in prices"
+          "include_grid_price": "Include grid price in prices",
+          "use_subsidised_price": "Use subsidised price (Norgespris)"
         },
         "data_description": {
           "live_interval": "How often to poll the Pulse (seconds).",
           "backfill_days": "Imported once into long-term statistics (Energy dashboard).",
           "capacity_steps": "Comma-separated upper bounds, for example 2,5,10,15,20.",
-          "include_grid_price": "Same as the grid price toggle in the app."
+          "include_grid_price": "Same as the grid price toggle in the app.",
+          "use_subsidised_price": "Same as the Norgespris toggle in the app: prices use the state-subsidised price instead of the spot price. Ignored where Tibber offers no subsidy."
         }
       }
     },
@@ -72,6 +74,15 @@
       },
       "next_price": {
         "name": "Next price"
+      },
+      "yesterday_min_price": {
+        "name": "Yesterday lowest price"
+      },
+      "yesterday_max_price": {
+        "name": "Yesterday highest price"
+      },
+      "yesterday_avg_price": {
+        "name": "Yesterday average price"
       },
       "today_min_price": {
         "name": "Today lowest price"

@@ -111,8 +111,11 @@ def _price_attrs(main: Main, data: Data) -> dict[str, Any]:
     return {
         "energy_price": current.get("energy"),
         "grid_price": current.get("grid"),
-        "price_without_grid": current.get("total"),
+        "price_without_grid": current.get("base"),
+        "spot_price_without_grid": current.get("total"),
         "subsidised_price": current.get("subsidised"),
+        "uses_subsidised_price": prices.get("subsidised"),
+        "subsidy": prices.get("subsidy_name"),
         "level": current.get("level"),
         "diff_from_daily_average_pct": current.get("diff_pct"),
         "start": current["start"].isoformat() if current else None,
@@ -121,6 +124,7 @@ def _price_attrs(main: Main, data: Data) -> dict[str, Any]:
         "grid_company": prices.get("grid_company"),
         "price_provider": prices.get("provider"),
         "thresholds": prices.get("thresholds"),
+        "yesterday": parsers.serialize_prices(prices.get("yesterday") or []),
         "today": parsers.serialize_prices(prices.get("today") or []),
         "tomorrow": parsers.serialize_prices(prices.get("tomorrow") or []),
         "tomorrow_available": bool(prices.get("tomorrow")),
@@ -340,7 +344,7 @@ HOME_SENSORS: tuple[TibberSensorEntityDescription, ...] = (
             value_fn=lambda m, d, day=day, stat=stat: _day_stat(d, day, stat),
             attrs_fn=None if stat == "avg" else _day_stat_at(day, stat),
         )
-        for day in ("today", "tomorrow")
+        for day in ("yesterday", "today", "tomorrow")
         for stat in ("min", "max", "avg")
     ),
     TibberSensorEntityDescription(

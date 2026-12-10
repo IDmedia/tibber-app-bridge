@@ -43,13 +43,15 @@
           "live_interval": "Oppdateringsintervall for Pulse",
           "backfill_days": "Antall dager timehistorikk som importeres",
           "capacity_steps": "Kapasitetstrinn (kWh/t, øvre grense)",
-          "include_grid_price": "Ta med nettleie i prisene"
+          "include_grid_price": "Ta med nettleie i prisene",
+          "use_subsidised_price": "Bruk Norgespris"
         },
         "data_description": {
           "live_interval": "Hvor ofte Pulse hentes (sekunder).",
           "backfill_days": "Importeres én gang til langtidsstatistikk (Energi-dashbordet).",
           "capacity_steps": "Kommaseparerte øvre grenser, for eksempel 2,5,10,15,20.",
-          "include_grid_price": "Samme som nettleie-bryteren i appen."
+          "include_grid_price": "Samme som nettleie-bryteren i appen.",
+          "use_subsidised_price": "Samme som Norgespris-bryteren i appen: prisene bruker den statlig støttede prisen i stedet for spotprisen. Ignoreres der Tibber ikke har en støtteordning."
         }
       }
     },
@@ -72,6 +74,15 @@
       },
       "next_price": {
         "name": "Neste pris"
+      },
+      "yesterday_min_price": {
+        "name": "Laveste pris i går"
+      },
+      "yesterday_max_price": {
+        "name": "Høyeste pris i går"
+      },
+      "yesterday_avg_price": {
+        "name": "Snittpris i går"
       },
       "today_min_price": {
         "name": "Laveste pris i dag"

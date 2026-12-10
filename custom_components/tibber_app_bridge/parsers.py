@@ -207,12 +207,17 @@ def vehicle(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def price_entries(
-    period: dict[str, Any] | None, include_grid: bool, slot: timedelta
+    period: dict[str, Any] | None,
+    include_grid: bool,
+    slot: timedelta,
+    subsidised: bool = False,
 ) -> list[dict[str, Any]]:
     """Normalize priceRating entries.
 
     `total` from the API is energy + VAT + markup. The app shows
-    total + gridPrice when the grid company provides data.
+    total + gridPrice when the grid company provides data, and
+    compensatedTotal (+ gridPrice) instead of total when its subsidy toggle
+    (Norgespris) is on. Entries without a compensatedTotal keep total.
     """
     out = []
     for entry in (period or {}).get("entries") or []:
@@ -220,6 +225,9 @@ def price_entries(
         if start is None or entry.get("total") is None:
             continue
         grid = entry.get("gridPrice") or 0.0
+        base = entry["total"]
+        if subsidised and entry.get("compensatedTotal") is not None:
+            base = entry["compensatedTotal"]
         out.append(
             {
                 "start": start,
@@ -229,7 +237,9 @@ def price_entries(
                 "grid": entry.get("gridPrice"),
                 # State-subsidised price where the market has one (e.g. Norgespris).
                 "subsidised": entry.get("compensatedTotal"),
-                "price": round(entry["total"] + (grid if include_grid else 0.0), 4),
+                # Price without grid as used for `price`: total or the subsidised price.
+                "base": base,
+                "price": round(base + (grid if include_grid else 0.0), 4),
             }
         )
     return out

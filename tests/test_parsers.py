@@ -33,6 +33,20 @@ def test_price_entries_include_grid_price() -> None:
     assert without[0]["price"] == pytest.approx(3.9567)
 
 
+def test_price_entries_subsidised_price() -> None:
+    entries = parsers.price_entries(
+        _hours("2026-11-10", [3.9567]), True, timedelta(hours=1), subsidised=True
+    )
+    assert entries[0]["base"] == 0.5
+    assert entries[0]["price"] == pytest.approx(0.95)
+    assert entries[0]["total"] == 3.9567
+    # Without a subsidised price for the entry the spot price is kept.
+    period = _hours("2026-11-10", [3.9567])
+    period["entries"][0]["compensatedTotal"] = None
+    entries = parsers.price_entries(period, False, timedelta(hours=1), subsidised=True)
+    assert entries[0]["price"] == pytest.approx(3.9567)
+
+
 def test_classify_prices_relative_to_day_average() -> None:
     entries = parsers.price_entries(
         _hours("2026-11-10", [1.0, 2.0, 3.0]), False, timedelta(hours=1)

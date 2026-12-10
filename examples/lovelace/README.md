@@ -51,7 +51,7 @@ files sit next to your own views, templates and components without clashes.
 | This month | `tibber_row_used`, `tibber_row_average_price`, `tibber_compared_with_others`, `tibber_tile_car1/2` | Usage and cost so far, average price, comparison with similar homes |
 | History | `tibber_history_today`, `tibber_history_month`, `tibber_history_year` | Hourly kWh + price today, daily cost + price this month, this year vs. last year |
 | Long-term history | `tibber_statistics_per_month`, `tibber_statistics_per_day`, `tibber_year_over_year` | Imported hourly statistics, year over year |
-| Prices | `tibber_prices_today_chart`, `tibber_prices_tomorrow_chart`, `tibber_price_stats_today`, `tibber_prices_table` | Cheap/normal/expensive hours today and tomorrow, the next 12 hours as a table |
+| Prices | `tibber_prices_today_chart`, `tibber_prices_tomorrow_chart`, `tibber_prices_3days_chart`, `tibber_price_stats_today`, `tibber_prices_table` | Cheap/normal/expensive hours today and tomorrow, yesterday to tomorrow in one chart, the next 12 hours as a table |
 | Your average price | `tibber_average_price_month`, `tibber_average_price_year`, `tibber_average_price_by_type` | Your kr/kWh against low/average/high homes, per usage type |
 | Compared with others | `tibber_comparison_month`, `tibber_comparison_year`, `tibber_breakdown_chart`, `tibber_breakdown_table` | Efficiency rating, what used the most |
 | Capacity tariff | `tibber_capacity_stats`, `tibber_capacity_level`, `tibber_highest_hours`, `tibber_hourly_vs_limit_chart` | Top-3 average, step, the threshold for a new peak and what the next step would take; a gauge with all steps and (optionally) their prices |

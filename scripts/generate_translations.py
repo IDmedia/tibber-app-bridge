@@ -17,6 +17,9 @@ S = {  # key: (en, nb)
     "current_price": ("Current price", "Strømpris nå"),
     "price_level": ("Price level", "Prisnivå"),
     "next_price": ("Next price", "Neste pris"),
+    "yesterday_min_price": ("Yesterday lowest price", "Laveste pris i går"),
+    "yesterday_max_price": ("Yesterday highest price", "Høyeste pris i går"),
+    "yesterday_avg_price": ("Yesterday average price", "Snittpris i går"),
     "today_min_price": ("Today lowest price", "Laveste pris i dag"),
     "today_max_price": ("Today highest price", "Høyeste pris i dag"),
     "today_avg_price": ("Today average price", "Snittpris i dag"),
@@ -180,10 +183,12 @@ T = {
         "backfill_days": "Days of hourly history to import",
         "capacity_steps": "Capacity tariff steps (kWh/h, upper bounds)",
         "include_grid_price": "Include grid price in prices",
+        "use_subsidised_price": "Use subsidised price (Norgespris)",
         "live_desc": "How often to poll the Pulse (seconds).",
         "backfill_desc": "Imported once into long-term statistics (Energy dashboard).",
         "steps_desc": "Comma-separated upper bounds, for example 2,5,10,15,20.",
         "grid_desc": "Same as the grid price toggle in the app.",
+        "subsidy_desc": "Same as the Norgespris toggle in the app: prices use the state-subsidised price instead of the spot price. Ignored where Tibber offers no subsidy.",
         "invalid_steps": "Use numbers separated by commas.",
     },
     "nb": {
@@ -207,10 +212,12 @@ T = {
         "backfill_days": "Antall dager timehistorikk som importeres",
         "capacity_steps": "Kapasitetstrinn (kWh/t, øvre grense)",
         "include_grid_price": "Ta med nettleie i prisene",
+        "use_subsidised_price": "Bruk Norgespris",
         "live_desc": "Hvor ofte Pulse hentes (sekunder).",
         "backfill_desc": "Importeres én gang til langtidsstatistikk (Energi-dashbordet).",
         "steps_desc": "Kommaseparerte øvre grenser, for eksempel 2,5,10,15,20.",
         "grid_desc": "Samme som nettleie-bryteren i appen.",
+        "subsidy_desc": "Samme som Norgespris-bryteren i appen: prisene bruker den statlig støttede prisen i stedet for spotprisen. Ignoreres der Tibber ikke har en støtteordning.",
         "invalid_steps": "Bruk tall skilt med komma.",
     },
 }
@@ -261,6 +268,7 @@ def build(lang, i):
                             "backfill_days",
                             "capacity_steps",
                             "include_grid_price",
+                            "use_subsidised_price",
                         )
                     },
                     "data_description": {
@@ -268,6 +276,7 @@ def build(lang, i):
                         "backfill_days": t["backfill_desc"],
                         "capacity_steps": t["steps_desc"],
                         "include_grid_price": t["grid_desc"],
+                        "use_subsidised_price": t["subsidy_desc"],
                     },
                 }
             },
@@ -293,7 +302,7 @@ src = "".join(
     Path(out, name).read_text(encoding="utf-8") for name in ("sensor.py", "binary_sensor.py")
 )
 used = set(re.findall(r'translation_key\s*=\s*"([a-z0-9_]+)"', src))
-used |= {f"{d}_{s}_price" for d in ("today", "tomorrow") for s in ("min", "max", "avg")}
+used |= {f"{d}_{s}_price" for d in ("yesterday", "today", "tomorrow") for s in ("min", "max", "avg")}
 used |= {f"{p}_{x}" for p in ("average_price", "comparison") for x in ("month", "year")}
 used |= {f"{p}_l{n}" for p in ("current", "voltage", "phase_load") for n in (1, 2, 3)}
 used |= {f"charger_month_{k}" for k in ("kwh", "cost", "price")}
