@@ -122,6 +122,8 @@ class _Task:
     interval: timedelta
     func: Callable[[], Awaitable[dict[str, Any]]]
     last_run: datetime | None = None
+    # When it actually ran (last_run is moved back after a failure to retry sooner).
+    last_attempt: datetime | None = None
     last_success: datetime | None = None
     failing: bool = False
 
@@ -137,13 +139,14 @@ class _Task:
         else:
             _LOGGER.debug("Updating %s still fails: %s", self.name, err)
         self.failing = True
+        self.last_attempt = now
         self.last_run = now - self.interval + timedelta(minutes=2)
 
     def succeeded(self, now: datetime) -> None:
         if self.failing:
             _LOGGER.info("Updating %s from Tibber works again", self.name)
         self.failing = False
-        self.last_run = self.last_success = now
+        self.last_run = self.last_attempt = self.last_success = now
 
 
 class TibberAppCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -330,7 +333,11 @@ class TibberAppCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_update_data(self) -> dict[str, Any]:
         now = dt_util.utcnow()
         data = dict(self.data or {})
-        due = [t for t in self._tasks if t.due(now) or self._prices_need_tomorrow(t, data, now)]
+        due = [
+            t
+            for t in self._tasks
+            if t.due(now) or self._new_day(t, now) or self._prices_need_tomorrow(t, data, now)
+        ]
         if not due:
             return data
 
@@ -357,6 +364,12 @@ class TibberAppCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             t.name: t.last_success.isoformat() if t.last_success else None for t in self._tasks
         }
         return data
+
+    def _new_day(self, task: _Task, now: datetime) -> bool:
+        """Refresh everything once after midnight, so day/month/year data roll over."""
+        if task.last_attempt is None:
+            return False
+        return task.last_attempt.astimezone(self.tz).date() != now.astimezone(self.tz).date()
 
     def _prices_need_tomorrow(self, task: _Task, data: dict[str, Any], now: datetime) -> bool:
         """Poll prices every 5 min after 13:00 until tomorrow's prices appear."""

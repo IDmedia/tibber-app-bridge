@@ -190,6 +190,47 @@ def _period_attrs(key: str) -> Callable[[Main, Data], dict[str, Any]]:
     return attrs
 
 
+def _daily_series(data: Data) -> tuple[Any, Any]:
+    return dig(data, "previous_month", "series"), dig(data, "month", "series")
+
+
+def _last_days(main: Main, data: Data, days: int) -> dict[str, Any]:
+    """The `days` complete days before today (from this and last month's daily data)."""
+    return parsers.rolling_days(_daily_series(data), main.periods().day.date(), days) or {}
+
+
+def _last_days_value(days: int, field: str) -> Callable[[Main, Data], float | None]:
+    return lambda main, data: _last_days(main, data, days).get(field)
+
+
+def _last_days_attrs(days: int) -> Callable[[Main, Data], dict[str, Any]]:
+    def attrs(main: Main, data: Data) -> dict[str, Any]:
+        window = _last_days(main, data, days)
+        return {k: window.get(k) for k in ("from", "to", "missing_days", "series")}
+
+    return attrs
+
+
+def _yesterday(main: Main, data: Data, field: str) -> float | None:
+    """Yesterday's value; None until Tibber has it."""
+    window = _last_days(main, data, 1)
+    return None if not window or window["missing_days"] else window[field]
+
+
+def _yesterday_attrs(main: Main, data: Data) -> dict[str, Any]:
+    day = (_last_days(main, data, 1).get("series") or [{}])[0]
+    price = day.get("price")  # minor units (øre/öre/cent) per kWh
+    return {
+        "date": (day.get("start") or "")[:10] or None,
+        "average_price": round(price / 100, 4) if price is not None else None,
+    }
+
+
+def _month_comparison(main: Main, data: Data) -> dict[str, Any]:
+    previous, month = _daily_series(data)
+    return parsers.month_to_date_comparison(month, previous, main.periods().day.date()) or {}
+
+
 def _last_year_to_date(main: Main, data: Data, field: str) -> float | None:
     """Last year's value up to today's date (monthly data, this month prorated)."""
     series = dig(data, "last_year", "series") or []
@@ -392,6 +433,24 @@ HOME_SENSORS: tuple[TibberSensorEntityDescription, ...] = (
         value_fn=_today_cost,
     ),
     TibberSensorEntityDescription(
+        key="yesterday_consumption",
+        translation_key="yesterday_consumption",
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        device_class=SensorDeviceClass.ENERGY,
+        suggested_display_precision=1,
+        value_fn=lambda m, d: _yesterday(m, d, "kwh"),
+        attrs_fn=_yesterday_attrs,
+    ),
+    TibberSensorEntityDescription(
+        key="yesterday_cost",
+        translation_key="yesterday_cost",
+        unit=UNIT_MONEY,
+        device_class=SensorDeviceClass.MONETARY,
+        suggested_display_precision=2,
+        value_fn=lambda m, d: _yesterday(m, d, "cost"),
+        attrs_fn=_yesterday_attrs,
+    ),
+    TibberSensorEntityDescription(
         key="month_consumption",
         translation_key="month_consumption",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
@@ -444,6 +503,40 @@ HOME_SENSORS: tuple[TibberSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.MONETARY,
         suggested_display_precision=0,
         value_fn=lambda m, d: dig(d, "previous_month", "cost"),
+    ),
+    *(
+        item
+        for days in (7, 30)
+        for item in (
+            TibberSensorEntityDescription(
+                key=f"last_{days}_days_consumption",
+                translation_key=f"last_{days}_days_consumption",
+                native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+                device_class=SensorDeviceClass.ENERGY,
+                suggested_display_precision=0,
+                value_fn=_last_days_value(days, "kwh"),
+                attrs_fn=_last_days_attrs(days),
+            ),
+            TibberSensorEntityDescription(
+                key=f"last_{days}_days_cost",
+                translation_key=f"last_{days}_days_cost",
+                unit=UNIT_MONEY,
+                device_class=SensorDeviceClass.MONETARY,
+                suggested_display_precision=0,
+                value_fn=_last_days_value(days, "cost"),
+            ),
+        )
+    ),
+    TibberSensorEntityDescription(
+        key="month_change_vs_last_month",
+        translation_key="month_change_vs_last_month",
+        native_unit_of_measurement=PERCENTAGE,
+        suggested_display_precision=0,
+        value_fn=lambda m, d: _month_comparison(m, d).get("change_pct"),
+        attrs_fn=lambda m, d: {
+            k: _month_comparison(m, d).get(k)
+            for k in ("days", "kwh", "cost", "last_month_kwh", "last_month_cost", "cost_change_pct")
+        },
     ),
     TibberSensorEntityDescription(
         key="year_consumption",

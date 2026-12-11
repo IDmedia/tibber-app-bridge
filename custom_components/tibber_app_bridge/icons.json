@@ -57,6 +57,18 @@
       "previous_month_cost": {
         "default": "mdi:cash"
       },
+      "last_30_days_cost": {
+        "default": "mdi:cash"
+      },
+      "last_7_days_cost": {
+        "default": "mdi:cash"
+      },
+      "yesterday_cost": {
+        "default": "mdi:cash"
+      },
+      "month_change_vs_last_month": {
+        "default": "mdi:compare-horizontal"
+      },
       "year_cost": {
         "default": "mdi:cash"
       },

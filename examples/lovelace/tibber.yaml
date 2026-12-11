@@ -87,6 +87,7 @@ sections:
         text_only: true
       - !include components/tibber_history_today.yaml
       - !include components/tibber_history_month.yaml
+      - !include components/tibber_history_30_days.yaml
       - !include components/tibber_history_year.yaml
 
   - type: grid

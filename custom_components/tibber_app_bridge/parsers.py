@@ -476,6 +476,62 @@ def period_summary(item: dict[str, Any] | None) -> dict[str, Any]:
     }
 
 
+def rolling_days(
+    series: Iterable[list[dict[str, Any]]], today: date, days: int
+) -> dict[str, Any] | None:
+    """Sum the `days` complete days before `today` from daily chart series.
+
+    The series are this month's and last month's daily points. None when a
+    day in the window is in neither (e.g. last month not fetched yet); days
+    Tibber has no value for count as 0 and are listed in `missing_days`.
+    """
+    by_day = {p["start"][:10]: p for points in series for p in points or []}
+    wanted = [(today - timedelta(days=i)).isoformat() for i in range(days, 0, -1)]
+    if any(d not in by_day for d in wanted):
+        return None
+    points = [by_day[d] for d in wanted]
+    return {
+        "from": wanted[0],
+        "to": wanted[-1],
+        "kwh": round(sum(p["kwh"] or 0.0 for p in points), 3),
+        "cost": round(sum(p["cost"] or 0.0 for p in points), 2),
+        "missing_days": [d for d, p in zip(wanted, points, strict=True) if p["kwh"] is None],
+        "series": points,
+    }
+
+
+def month_to_date_comparison(
+    month: list[dict[str, Any]] | None, previous: list[dict[str, Any]] | None, today: date
+) -> dict[str, Any] | None:
+    """This month's complete days against the same days of last month.
+
+    Day 1..N of both months, N being yesterday's day of the month (all of
+    last month when it is shorter). None on the 1st or without data.
+    """
+    days = today.day - 1
+    if days < 1 or not month or not previous:
+        return None
+    this = [p for p in month if int(p["start"][8:10]) <= days]
+    last = [p for p in previous if int(p["start"][8:10]) <= days]
+    if len(this) < days or not last:
+        return None
+
+    def total(points: list[dict[str, Any]], field: str) -> float:
+        return sum(p[field] or 0.0 for p in points)
+
+    kwh, cost = round(total(this, "kwh"), 3), round(total(this, "cost"), 2)
+    last_kwh, last_cost = round(total(last, "kwh"), 3), round(total(last, "cost"), 2)
+    return {
+        "days": days,
+        "kwh": kwh,
+        "cost": cost,
+        "last_month_kwh": last_kwh,
+        "last_month_cost": last_cost,
+        "change_pct": round((kwh - last_kwh) / last_kwh * 100, 1) if last_kwh else None,
+        "cost_change_pct": round((cost - last_cost) / last_cost * 100, 1) if last_cost else None,
+    }
+
+
 _EFFICIENCY_STARS = {"below average": 1, "average": 2, "above average": 3, "efficient": 3}
 
 

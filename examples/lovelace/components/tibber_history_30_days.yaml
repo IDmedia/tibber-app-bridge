@@ -1,0 +1,61 @@
+type: custom:vertical-stack-in-card
+cards:
+  - type: custom:button-card
+    template: tibber_stat
+    entity: sensor.YOURHOME_consumption_last_30_days
+    variables:
+      label: Last 30 days
+      icon: mdi:chart-bar
+      unit: kWh
+      secondary: |
+        [[[
+          const s = (id, d) => variables.fmt(states[id]?.state, d);
+          const a = states["sensor.YOURHOME_consumption_last_30_days"]?.attributes || {};
+          return `Cost: ${s("sensor.YOURHOME_cost_last_30_days", 2)} kr
+            (${a.from || ""} – ${a.to || ""})<br>
+            Last 7 days: ${s("sensor.YOURHOME_consumption_last_7_days")} kWh,
+            ${s("sensor.YOURHOME_cost_last_7_days", 2)} kr<br>
+            Yesterday: ${s("sensor.YOURHOME_consumption_yesterday", 1)} kWh,
+            ${s("sensor.YOURHOME_cost_yesterday", 2)} kr`;
+        ]]]
+  - type: custom:apexcharts-card
+    hours_12: false
+    series:
+      # kWh per day for the 30 complete days before today (spans two months).
+      - type: column
+        entity: sensor.YOURHOME_consumption_last_30_days
+        name: Last 30 days
+        unit: kWh
+        color: '#145c78'
+        data_generator: |
+          // tibber: drop empty points
+          const points = (() => {
+            return (entity.attributes.series || []).map((i) => [new Date(i.start).getTime() + 43200000, i.kwh]);
+          })();
+          return points.filter((p) => p[1] !== null && p[1] !== undefined);
+    graph_span: 30d
+    span:
+      start: day
+      offset: -30d
+    header:
+      show: false
+    apex_config:
+      chart:
+        height: 240
+        toolbar:
+          show: false
+        zoom:
+          enabled: false
+      grid:
+        borderColor: rgba(127,127,127,0.25)
+      legend:
+        show: false
+      plotOptions:
+        bar:
+          borderRadius: 3
+          columnWidth: 75%
+      dataLabels:
+        enabled: false
+    yaxis:
+      - min: 0
+        decimals: 0

@@ -158,11 +158,14 @@ Per home, created only for what the home has (see the table above):
 * **Home** — Current/Next price (attributes: `yesterday`, `today` and `tomorrow`
   prices), Price level, Yesterday/Today/Tomorrow lowest/highest/average price,
   *Cheapest 3 hours* (start; end and average in attributes), Consumption and
-  cost today/this month/last month/this year/last year, estimates for this
-  month/year, Average of 3 highest hours, Capacity step, Peak threshold this
-  hour, Average price this month/year, Compared with similar homes this
-  month/year, Consumption breakdown last month, Grid Rewards status/this
-  month/this year/total, Average charging price.
+  cost today/yesterday/this month/last month/last 7 days/last 30 days (complete
+  days, daily values in attributes)/this year/last year, estimates for this
+  month/year, Consumption this month vs. last month (%, complete days against
+  the same days of last month; kWh and cost in attributes), Average of 3
+  highest hours, Capacity step, Peak threshold this hour, Average price this
+  month/year, Compared with similar homes this month/year, Consumption
+  breakdown last month, Grid Rewards status/this month/this year/total, Average
+  charging price.
 * **Pulse** — Power, Power production (disabled), Current/Voltage/Phase load
   L1–L3, Consumption and cost today (live), Consumption this hour, Estimated
   consumption this hour, Average power today, Highest/Lowest power today,

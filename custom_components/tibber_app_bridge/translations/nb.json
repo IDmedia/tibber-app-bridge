@@ -129,6 +129,27 @@
       "previous_month_cost": {
         "name": "Kostnad forrige måned"
       },
+      "yesterday_consumption": {
+        "name": "Forbruk i går"
+      },
+      "yesterday_cost": {
+        "name": "Kostnad i går"
+      },
+      "last_7_days_consumption": {
+        "name": "Forbruk siste 7 dager"
+      },
+      "last_7_days_cost": {
+        "name": "Kostnad siste 7 dager"
+      },
+      "month_change_vs_last_month": {
+        "name": "Forbruk denne måneden mot forrige måned"
+      },
+      "last_30_days_consumption": {
+        "name": "Forbruk siste 30 dager"
+      },
+      "last_30_days_cost": {
+        "name": "Kostnad siste 30 dager"
+      },
       "year_consumption": {
         "name": "Forbruk i år"
       },

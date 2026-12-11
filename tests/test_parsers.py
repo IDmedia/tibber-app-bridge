@@ -47,6 +47,55 @@ def test_price_entries_subsidised_price() -> None:
     assert entries[0]["price"] == pytest.approx(3.9567)
 
 
+def _days(first: str, n: int, kwh: float | None = 10.0) -> list[dict]:
+    start = datetime.fromisoformat(first)
+    return [
+        {"start": (start + timedelta(days=i)).isoformat(), "kwh": kwh, "cost": kwh, "price": None}
+        for i in range(n)
+    ]
+
+
+def test_rolling_days_spans_two_months() -> None:
+    previous = _days("2026-11-01T00:00:00+01:00", 30)
+    month = _days("2026-12-01T00:00:00+01:00", 11) + _days("2026-12-12T00:00:00+01:00", 20, None)
+    month[10]["kwh"] = 4.0  # today so far: not part of the window
+    month[9]["kwh"] = None  # a day Tibber has no value for
+    window = parsers.rolling_days((previous, month), datetime(2026, 12, 11).date(), 30)
+    assert window["from"] == "2026-11-11"
+    assert window["to"] == "2026-12-10"
+    assert len(window["series"]) == 30
+    assert window["kwh"] == pytest.approx(29 * 10.0)
+    assert window["missing_days"] == ["2026-12-10"]
+    # Last month not fetched (yet): no value rather than a too low one.
+    assert parsers.rolling_days(([], month), datetime(2026, 12, 11).date(), 30) is None
+
+
+def test_rolling_days_yesterday_not_available_yet() -> None:
+    month = _days("2026-12-01T00:00:00+01:00", 10) + _days("2026-12-11T00:00:00+01:00", 21, None)
+    month[9]["kwh"] = None
+    window = parsers.rolling_days(([], month), datetime(2026, 12, 11).date(), 1)
+    assert window["missing_days"] == ["2026-12-10"]
+
+
+def test_month_to_date_comparison() -> None:
+    previous = _days("2026-11-01T00:00:00+01:00", 30, 10.0)
+    month = _days("2026-12-01T00:00:00+01:00", 11, 12.0) + _days(
+        "2026-12-12T00:00:00+01:00", 20, None
+    )
+    result = parsers.month_to_date_comparison(month, previous, datetime(2026, 12, 11).date())
+    # Today (day 11) is left out on both sides.
+    assert result["days"] == 10
+    assert result["kwh"] == pytest.approx(120.0)
+    assert result["last_month_kwh"] == pytest.approx(100.0)
+    assert result["change_pct"] == pytest.approx(20.0)
+    # Nothing complete on the 1st; last month shorter than this one.
+    assert parsers.month_to_date_comparison(month, previous, datetime(2026, 12, 1).date()) is None
+    february = _days("2027-02-01T00:00:00+01:00", 28, 10.0)
+    march = _days("2027-03-01T00:00:00+01:00", 31, 10.0)
+    result = parsers.month_to_date_comparison(march, february, datetime(2027, 3, 31).date())
+    assert (result["days"], result["last_month_kwh"]) == (30, pytest.approx(280.0))
+
+
 def test_classify_prices_relative_to_day_average() -> None:
     entries = parsers.price_entries(
         _hours("2026-11-10", [1.0, 2.0, 3.0]), False, timedelta(hours=1)

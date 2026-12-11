@@ -38,6 +38,16 @@ S = {  # key: (en, nb)
     "month_estimated_cost": ("Estimated cost this month", "Forventet kostnad denne måneden"),
     "previous_month_consumption": ("Consumption last month", "Forbruk forrige måned"),
     "previous_month_cost": ("Cost last month", "Kostnad forrige måned"),
+    "yesterday_consumption": ("Consumption yesterday", "Forbruk i går"),
+    "yesterday_cost": ("Cost yesterday", "Kostnad i går"),
+    "last_7_days_consumption": ("Consumption last 7 days", "Forbruk siste 7 dager"),
+    "last_7_days_cost": ("Cost last 7 days", "Kostnad siste 7 dager"),
+    "month_change_vs_last_month": (
+        "Consumption this month vs. last month",
+        "Forbruk denne måneden mot forrige måned",
+    ),
+    "last_30_days_consumption": ("Consumption last 30 days", "Forbruk siste 30 dager"),
+    "last_30_days_cost": ("Cost last 30 days", "Kostnad siste 30 dager"),
     "year_consumption": ("Consumption this year", "Forbruk i år"),
     "year_cost": ("Cost this year", "Kostnad i år"),
     "year_estimated_consumption": ("Estimated consumption this year", "Forventet forbruk i år"),
@@ -303,6 +313,7 @@ src = "".join(
 )
 used = set(re.findall(r'translation_key\s*=\s*"([a-z0-9_]+)"', src))
 used |= {f"{d}_{s}_price" for d in ("yesterday", "today", "tomorrow") for s in ("min", "max", "avg")}
+used |= {f"last_{n}_days_{k}" for n in (7, 30) for k in ("consumption", "cost")}
 used |= {f"{p}_{x}" for p in ("average_price", "comparison") for x in ("month", "year")}
 used |= {f"{p}_l{n}" for p in ("current", "voltage", "phase_load") for n in (1, 2, 3)}
 used |= {f"charger_month_{k}" for k in ("kwh", "cost", "price")}
