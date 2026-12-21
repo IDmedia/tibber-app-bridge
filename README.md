@@ -189,8 +189,9 @@ attributes (use them in the Energy dashboard or a `statistics-graph` card).
 
 * When a data group or subscription starts failing, it logs **one warning** and
   then retries quietly; when it works again it logs **one info** line.
-  Unexpected errors are logged with a traceback. If nothing at all can be
-  fetched, the entities become unavailable.
+  Unexpected errors are logged with a traceback. One failing data group doesn't
+  affect the others; the entities only become unavailable when nothing could be
+  fetched for 10 minutes.
 * Debug logging:
 
   ```yaml
@@ -223,7 +224,7 @@ custom_components/tibber_app_bridge/
   diagnostics.py    redacted diagnostics
   strings.json, translations/, icons.json
   brand/            integration icon (HA 2026.3+ shows it without the brands repo)
-tests/              pytest suite (no Home Assistant needed)
+tests/              pytest suite (only test_coordinator.py needs Home Assistant)
 examples/           ui-lovelace.yaml example, lovelace/tibber.yaml showcase view,
                     lovelace/button_card/ templates, lovelace/components/ cards
 scripts/            translation generator
@@ -250,7 +251,11 @@ python -m venv .venv
 The tests cover the read-only guard, the parsers, the API client (login, token
 rotation, retries, error mapping) and the websocket client (reconnects, token
 refresh, re-subscribing, a failing handler) against local fake servers.
-Platform and config-flow tests would need `pytest-homeassistant-custom-component`.
+
+`tests/test_coordinator.py` needs Home Assistant and is skipped without it. To
+run it too, install `pytest-homeassistant-custom-component` (the `test-ha` extra
+in `pyproject.toml`); its test harness runs on Linux and macOS, not Windows.
+Platform and config-flow tests don't exist yet.
 
 Entity names live in `scripts/generate_translations.py`, which writes
 `strings.json` and the English/Norwegian translations and checks that every

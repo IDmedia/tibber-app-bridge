@@ -312,7 +312,9 @@ src = "".join(
     Path(out, name).read_text(encoding="utf-8") for name in ("sensor.py", "binary_sensor.py")
 )
 used = set(re.findall(r'translation_key\s*=\s*"([a-z0-9_]+)"', src))
-used |= {f"{d}_{s}_price" for d in ("yesterday", "today", "tomorrow") for s in ("min", "max", "avg")}
+used |= {
+    f"{d}_{s}_price" for d in ("yesterday", "today", "tomorrow") for s in ("min", "max", "avg")
+}
 used |= {f"last_{n}_days_{k}" for n in (7, 30) for k in ("consumption", "cost")}
 used |= {f"{p}_{x}" for p in ("average_price", "comparison") for x in ("month", "year")}
 used |= {f"{p}_l{n}" for p in ("current", "voltage", "phase_load") for n in (1, 2, 3)}
