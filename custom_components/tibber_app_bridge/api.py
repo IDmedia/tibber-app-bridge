@@ -159,9 +159,22 @@ class TibberAppClient:
             _LOGGER.debug("Refresh token rejected")
             return await self.login()
 
-    async def _access_token(self, force: bool = False) -> str:
+    async def _access_token(self, force: bool = False, rejected: str | None = None) -> str:
+        """Current access token, renewed when it (nearly) expired or was rejected.
+
+        `rejected` is the token a request was refused with. When several
+        requests are refused at once, only the first renews; the others get
+        its new token instead of rotating the refresh token again.
+        """
         async with self._lock:
             tokens = self._tokens
+            if (
+                rejected is not None
+                and tokens is not None
+                and tokens.access_token
+                and tokens.access_token != rejected
+            ):
+                return tokens.access_token
             if (
                 force
                 or tokens is None
@@ -214,7 +227,7 @@ class TibberAppClient:
 
         if status == 401:
             if _retry:
-                await self._access_token(force=True)
+                await self._access_token(force=True, rejected=token)
                 return await self.query(document, variables, _retry=False)
             raise TibberAppAuthError(f"{operation}: unauthorized")
         if status == 429 or status >= 500 or not isinstance(body, dict):
@@ -224,7 +237,7 @@ class TibberAppClient:
             messages = "; ".join(str(e.get("message")) for e in errors)
             if any((e.get("extensions") or {}).get("code") == "UNAUTHENTICATED" for e in errors):
                 if _retry:
-                    await self._access_token(force=True)
+                    await self._access_token(force=True, rejected=token)
                     return await self.query(document, variables, _retry=False)
                 raise TibberAppAuthError(messages)
             if not body.get("data"):

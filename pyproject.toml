@@ -1,11 +1,13 @@
 [project]
 name = "tibber-app-bridge"
-version = "0.2.0"
+version = "0.2.1"
 description = "Unofficial, read-only Home Assistant integration for the Tibber app API"
 requires-python = ">=3.13"
 
 [project.optional-dependencies]
 test = ["pytest>=8", "pytest-asyncio>=0.24", "aiohttp>=3.11"]
+# Also runs the tests that need Home Assistant (tests/test_coordinator.py).
+test-ha = ["pytest-homeassistant-custom-component"]
 
 [tool.ruff]
 target-version = "py313"

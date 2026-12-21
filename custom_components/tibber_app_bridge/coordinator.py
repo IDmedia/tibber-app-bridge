@@ -48,6 +48,9 @@ _LOGGER = logging.getLogger(__name__)
 
 type TibberAppConfigEntry = ConfigEntry[TibberAppRuntime]
 
+# Entities stay available while any data group succeeded this recently.
+RECENT_SUCCESS = timedelta(minutes=10)
+
 
 @dataclass
 class TibberAppRuntime:
@@ -353,8 +356,9 @@ class TibberAppCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             task.succeeded(now)
             data.update(result)
 
-        if all(t.failing for t in due):
-            # Nothing at all came back: mark entities unavailable.
+        if all(t.failing for t in due) and not self._recent_success(now):
+            # Nothing has come back for a while: mark entities unavailable.
+            # (A single failing task alone keeps the other data available.)
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="update_failed",
@@ -364,6 +368,13 @@ class TibberAppCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             t.name: t.last_success.isoformat() if t.last_success else None for t in self._tasks
         }
         return data
+
+    def _recent_success(self, now: datetime) -> bool:
+        """Some data group was fetched within the last ten minutes."""
+        return any(
+            t.last_success is not None and now - t.last_success < RECENT_SUCCESS
+            for t in self._tasks
+        )
 
     def _new_day(self, task: _Task, now: datetime) -> bool:
         """Refresh everything once after midnight, so day/month/year data roll over."""

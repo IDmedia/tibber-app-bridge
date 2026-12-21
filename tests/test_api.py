@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 from collections.abc import AsyncIterator
 import json
@@ -30,6 +31,7 @@ class FakeTibber:
         self.refresh_count = 0
         self.gql_status = 200
         self.reject_next_token = False
+        self.rejected_token: str | None = None
         self.seen_tokens: list[str] = []
 
     async def login(self, request: web.Request) -> web.Response:
@@ -47,7 +49,7 @@ class FakeTibber:
     async def gql(self, request: web.Request) -> web.Response:
         token = request.headers["authorization"]
         self.seen_tokens.append(token)
-        if self.reject_next_token:
+        if self.reject_next_token or token == self.rejected_token:
             self.reject_next_token = False
             return web.Response(status=401)
         if self.gql_status != 200:
@@ -100,6 +102,17 @@ async def test_401_triggers_one_refresh_and_retry(fake: FakeTibber) -> None:
         fake.reject_next_token = True
         assert await client.query(QUERY) == {"me": {"id": "abc"}}
     assert fake.refresh_count == 2
+
+
+async def test_concurrent_401s_renew_the_token_once(fake: FakeTibber) -> None:
+    """Requests refused with the same token share one renewal."""
+    async with aiohttp.ClientSession() as session:
+        client = TibberAppClient(session, "a@b.c", refresh_token="r0")
+        await client.query(QUERY)
+        fake.rejected_token = fake.seen_tokens[-1]
+        results = await asyncio.gather(*(client.query(QUERY) for _ in range(3)))
+    assert results == [{"me": {"id": "abc"}}] * 3
+    assert fake.refresh_count == 2  # first login + one renewal, not one per request
 
 
 async def test_expired_session_without_password_is_auth_error(fake: FakeTibber) -> None:
